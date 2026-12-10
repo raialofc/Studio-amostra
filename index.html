@@ -91,10 +91,11 @@ nav button[aria-current="page"]{color:var(--rose);background:var(--rose-soft)}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 .toast.on{opacity:1}
 .foot{font-size:12px;color:var(--muted);text-align:center;padding:4px 16px 14px}
+.top{position:relative;overflow:hidden}.top:before{content:"";position:absolute;inset:0;background:url(img/capa.jpg) center/cover;opacity:.32}.top .row{position:relative}.brand{display:flex;align-items:center;gap:12px}.brand svg{width:46px;height:46px;flex:none}.pill{align-self:flex-start}.vitrine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vitrine img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
 </style>
 <header class="top">
   <div class="row">
-    <div><h1>Studio Exemplo</h1><p>Unhas e cílios · agenda e gestão</p></div>
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M50 22c-7 9-12 15-12 22a12 12 0 0 0 24 0c0-7-5-13-12-22z" fill="#d9709a"/><text x="50" y="77" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="17" fill="#5a2d46">SE</text></svg><div><h1>Studio Exemplo</h1><p>Unhas e cílios · agenda e gestão</p></div></div>
     <span class="demo">Demonstração</span>
   </div>
 </header>
@@ -324,6 +325,7 @@ function viewIA(){
 var STL={novo:["Novo","warn"],respondido:["Respondido","rose"],agendado:["Agendado","good"]};
 function viewDivulgar(){
   var h='<div><h2 style="font-size:20px">Divulgar e captar clientes</h2><p class="sub">Link de agendamento, novos contatos, avaliações e indicações.</p></div>';
+  h+='<div class="card"><h2>Vitrine de trabalhos</h2><div class="vitrine"><img src="img/capa.jpg" alt="Unhas com detalhes em vinho e dourado" loading="lazy"><img src="img/frances.jpg" alt="Francesinha" loading="lazy"><img src="img/natural.jpg" alt="Unhas amendoadas em tom rosado" loading="lazy"></div><p class="sub" style="margin-top:8px">Imagens ilustrativas geradas por IA. No app real entram as fotos dos seus trabalhos.</p></div>';
   h+='<div class="card"><h2>Novos contatos</h2><div class="list">'+LEADS.map(function(l){
     var st=STL[l.st];
     return '<div class="item" style="flex-direction:column"><div style="display:flex;justify-content:space-between;gap:10px;width:100%"><div class="grow"><b>'+esc(l.name)+'</b><span class="sub">'+esc(svc(l.svc).name)+' · via '+esc(l.from)+' · '+esc(l.when)+'</span></div><span class="pill '+st[1]+'">'+st[0]+'</span></div>'
