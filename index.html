@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio de unhas e cílios</title>
+<meta name="claude:search" content="Aplicativo de demonstração para uma profissional de unhas e cílios, com dados fictícios. Tem agenda do dia, cadastro de clientes com lembrete de retorno, caixa com entradas e saídas, previsão de vendas, textos prontos para redes sociais e captação de novos contatos. Visual em tons de rosa e ameixa, pensado para celular. Também pode ser chamado de app de agendamento para salão ou manicure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plano: celular em coluna única; ameixa como cor de marca, rosa como destaque, verde/âmbar/vermelho só para estado. */
+:root{
+  --bg:#faf5f6; --surface:#ffffff; --surface2:#f4e9ec; --ink:#2b1e25; --muted:#7a6770; --line:#eadde1;
+  --plum:#5a2a4c; --rose:#c94b73; --rose-soft:#f8dfe6; --on-plum:#ffffff;
+  --good:#23704f; --good-soft:#dff1e8; --warn:#8a5a0b; --warn-soft:#fbecc9; --bad:#a2362a; --bad-soft:#f9dcd7;
+  --disp:"Bricolage Grotesque",system-ui,sans-serif; --body:"Figtree",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a1217; --surface:#251a21; --surface2:#2f2229; --ink:#f4e9ee; --muted:#b8a2ad; --line:#3b2b33;
+  --plum:#e7b6d3; --rose:#ee7f9f; --rose-soft:#43232f; --on-plum:#2b1626;
+  --good:#6fd1a3; --good-soft:#1f3a2f; --warn:#f0c46a; --warn-soft:#3d3015; --bad:#f19a8e; --bad-soft:#44221d; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#1a1217; --surface:#251a21; --surface2:#2f2229; --ink:#f4e9ee; --muted:#b8a2ad; --line:#3b2b33;
+  --plum:#e7b6d3; --rose:#ee7f9f; --rose-soft:#43232f; --on-plum:#2b1626;
+  --good:#6fd1a3; --good-soft:#1f3a2f; --warn:#f0c46a; --warn-soft:#3d3015; --bad:#f19a8e; --bad-soft:#44221d; color-scheme:dark;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+@media (min-width:520px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+.top{padding:18px 16px 14px;background:var(--plum);color:var(--on-plum)}
+.top .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-size:22px;line-height:1.15}
+.top p{font-size:14px;opacity:.85;margin-top:2px}
+.demo{display:inline-block;font-size:12px;font-weight:700;background:var(--rose);color:#fff;padding:4px 10px;border-radius:99px;white-space:nowrap}
+main{flex:1;padding:16px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font-size:17px;margin-bottom:10px}
+.sub{font-size:13px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;min-width:0}
+.tile small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.tile b{display:block;font-family:var(--disp);font-size:19px;margin-top:2px;overflow-wrap:anywhere}
+.tile.good b{color:var(--good)} .tile.bad b{color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.rose{background:var(--rose-soft);color:var(--rose)}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;background:var(--plum);color:var(--on-plum);min-height:44px}
+.btn.alt{background:var(--surface2);color:var(--ink)} .btn.rose{background:var(--rose);color:#fff} .btn.sm{padding:7px 11px;min-height:36px;font-size:13px}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.item.done{opacity:.72}
+.time{font-family:var(--disp);font-weight:700;font-size:17px;min-width:54px}
+.grow{flex:1;min-width:0}
+.grow b{display:block;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.field select,.field textarea{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:10px 12px;min-height:44px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--plum);border-color:var(--plum);color:var(--on-plum)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;text-align:left;color:var(--muted);padding:4px 6px 6px 0}
+td{padding:7px 6px 7px 0;border-top:1px solid var(--line)}
+td.r,th.r{text-align:right}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--rose);border-radius:99px}
+.out{white-space:pre-wrap;background:var(--surface2);border-radius:12px;padding:12px;font-size:15px;margin:10px 0}
+.note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--rose);padding-left:10px}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:10px;font-family:var(--body)}
+.chart .g{stroke:var(--line);stroke-width:1}
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:transparent;padding:7px 2px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px;min-height:48px}
+nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="page"]{color:var(--rose);background:var(--rose-soft)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding:4px 16px 14px}
+</style>
+<header class="top">
+  <div class="row">
+    <div><h1>Studio Exemplo</h1><p>Unhas e cílios · agenda e gestão</p></div>
+    <span class="demo">Demonstração</span>
+  </div>
+</header>
+<main id="view" aria-live="polite"></main>
+<div class="foot">Dados fictícios, só para mostrar como o app funciona. Criado pela Raial Web · @raial.web</div>
+<nav id="nav" aria-label="Seções do app"></nav>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+"use strict";
+var BRL=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:0,maximumFractionDigits:2});
+var money=function(v){return BRL.format(v)};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+
+/* ---------- dados fictícios ---------- */
+var SERVICES=[
+ {id:"man",name:"Manicure",cat:"unhas",price:45,min:45,cost:8,ret:15},
+ {id:"ped",name:"Pedicure",cat:"unhas",price:50,min:50,cost:10,ret:25},
+ {id:"gel",name:"Esmaltação em gel",cat:"unhas",price:80,min:60,cost:20,ret:21},
+ {id:"alo",name:"Alongamento de unhas",cat:"unhas",price:150,min:120,cost:45,ret:21},
+ {id:"mal",name:"Manutenção de alongamento",cat:"unhas",price:110,min:90,cost:30,ret:21},
+ {id:"fio",name:"Cílios fio a fio",cat:"cilios",price:160,min:120,cost:55,ret:18},
+ {id:"vol",name:"Volume russo",cat:"cilios",price:210,min:150,cost:70,ret:20},
+ {id:"mcl",name:"Manutenção de cílios",cat:"cilios",price:120,min:75,cost:35,ret:18}
+];
+var svc=function(id){return SERVICES.filter(function(s){return s.id===id})[0]};
+var CLIENTS=[
+ {id:1,name:"Camila R."},{id:2,name:"Juliana M."},{id:3,name:"Patrícia S."},{id:4,name:"Renata L."},
+ {id:5,name:"Fernanda A."},{id:6,name:"Larissa T."},{id:7,name:"Aline B."},{id:8,name:"Mariana C."},
+ {id:9,name:"Beatriz O."},{id:10,name:"Tatiane G."},{id:11,name:"Vanessa P."}
+];
+var cli=function(id){return CLIENTS.filter(function(c){return c.id===id})[0]};
+var nid=100;
+var TX=[]; /* {id,ago,desc,amt,cat,client,svc,appt} */
+[[1,"vol",6],[1,"man",7],[2,"mcl",8],[3,"alo",4],[3,"gel",2],[5,"fio",5],[6,"mal",3],[7,"vol",1],[8,"ped",7],[9,"mcl",6],[10,"gel",8],[12,"alo",5],[14,"mcl",1],[15,"fio",4],[17,"man",2],[19,"vol",3],[22,"mal",4],[24,"gel",6],[27,"mcl",7]]
+ .forEach(function(r){var s=svc(r[1]);TX.push({id:nid++,ago:r[0],desc:s.name,amt:s.price,cat:s.name,client:r[2],svc:s.id})});
+TX.push({id:nid++,ago:4,desc:"Gel e esmaltes",amt:-180,cat:"Material"},{id:nid++,ago:11,desc:"Fios e cola de cílios",amt:-240,cat:"Material"},
+ {id:nid++,ago:2,desc:"Aluguel da cadeira",amt:-400,cat:"Aluguel"},{id:nid++,ago:13,desc:"Embalagens e descartáveis",amt:-65,cat:"Material"},
+ {id:nid++,ago:20,desc:"Divulgação (impulsionar post)",amt:-50,cat:"Divulgação"});
+var OLD={9:[31,"gel"],10:[33,"mcl"],11:[45,"alo"]}; /* clientes sem visita recente */
+var APPTS=[
+ {id:1,day:0,time:"09:00",client:1,svc:"mcl",st:"done"},
+ {id:2,day:0,time:"10:30",client:2,svc:"gel",st:"confirmed"},
+ {id:3,day:0,time:"13:00",client:3,svc:"vol",st:"confirmed"},
+ {id:4,day:0,time:"15:30",client:4,svc:"mal",st:"pending"},
+ {id:5,day:0,time:"17:00",client:5,svc:"alo",st:"pending"},
+ {id:6,day:1,time:"10:00",client:6,svc:"fio",st:"confirmed"}
+];
+TX.push({id:nid++,ago:0,desc:"Manutenção de cílios",amt:120,cat:"Manutenção de cílios",client:1,svc:"mcl",appt:1});
+var LEADS=[
+ {id:1,name:"Bianca F.",svc:"fio",from:"Instagram",st:"novo",when:"hoje, 08:12"},
+ {id:2,name:"Daniela K.",svc:"gel",from:"Link da bio",st:"respondido",when:"ontem, 19:40"}
+];
+var WEEKLY=[420,460,440,500,520,510,560,590,570,620]; /* receita semanal fictícia, últimas 10 semanas */
+var tab="agenda", openRet=null, aiState={type:"legenda",svc:"vol",tone:"acolhedor",client:2,n:0}, caixaMode="resumo";
+
+/* ---------- utilidades ---------- */
+function toast(t){var el=document.getElementById("toast");el.textContent=t;el.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){el.className="toast"},2200)}
+function copy(t){
+  var ok=function(){toast("Texto copiado")};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Selecione o texto e copie")}a.remove()}
+}
+function lastVisit(cid){
+  var best=null;TX.forEach(function(t){if(t.client===cid&&(best===null||t.ago<best.ago))best=t});
+  if(best)return {ago:best.ago,svc:svc(best.svc)};
+  if(OLD[cid])return {ago:OLD[cid][0],svc:svc(OLD[cid][1])};
+  return {ago:99,svc:svc("man")};
+}
+function retInfo(cid){var v=lastVisit(cid);var due=v.svc.ret-v.ago;return {v:v,due:due}}
+function first(n){return n.split(" ")[0]}
+
+/* ---------- navegação ---------- */
+var TABS=[["agenda","Agenda","M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"],
+ ["clientes","Clientes","M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-3A3.5 3.5 0 0 0 6 18.5V20M11 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 11a2.5 2.5 0 1 0 0-5M20 19v-1a3 3 0 0 0-2-2.8"],
+ ["caixa","Caixa","M4 7h16v11H4zM4 10h16M15 14h2"],
+ ["ia","IA","M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"],
+ ["divulgar","Divulgar","M4 12l16-7-5 16-3-6.5zM12 14.5L20 5"]];
+function renderNav(){
+  document.getElementById("nav").innerHTML=TABS.map(function(t){
+    return '<button data-tab="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>'}).join("");
+}
+function go(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(e){}renderNav();render();window.scrollTo(0,0)}
+
+/* ---------- AGENDA ---------- */
+function apptHtml(a){
+  var s=svc(a.svc),c=cli(a.client);
+  var pill=a.st==="done"?'<span class="pill good">Concluído</span>':a.st==="confirmed"?'<span class="pill rose">Confirmado</span>':'<span class="pill warn">Aguardando</span>';
+  var acts="";
+  if(a.st==="pending")acts+='<button class="btn sm" data-a="confirm" data-id="'+a.id+'">Confirmar</button>';
+  if(a.st!=="done")acts+='<button class="btn sm rose" data-a="finish" data-id="'+a.id+'">Concluir e receber</button>';
+  else acts+='<button class="btn sm alt" data-a="undo" data-id="'+a.id+'">Desfazer</button>';
+  acts+='<button class="btn sm line" data-a="cancel" data-id="'+a.id+'">Cancelar</button>';
+  return '<div class="item'+(a.st==="done"?" done":"")+'"><div class="time num">'+a.time+'</div><div class="grow"><b>'+esc(c.name)+'</b><span class="sub">'+esc(s.name)+' · '+s.min+' min · <span class="num">'+money(s.price)+'</span></span><div style="margin-top:6px">'+pill+'</div><div class="acts">'+acts+'</div></div></div>';
+}
+function viewAgenda(){
+  var today=APPTS.filter(function(a){return a.day===0}),tom=APPTS.filter(function(a){return a.day===1});
+  var by=function(a,b){return a.time<b.time?-1:1};
+  today.sort(by);tom.sort(by);
+  var exp=0,got=0;today.forEach(function(a){var p=svc(a.svc).price;exp+=p;if(a.st==="done")got+=p});
+  var d=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  var h='<div><h2 style="font-size:20px;text-transform:capitalize">'+d+'</h2><p class="sub">'+today.length+' atendimentos hoje</p></div>';
+  h+='<div class="tiles"><div class="tile"><small>Previsto hoje</small><b class="num">'+money(exp)+'</b></div><div class="tile good"><small>Já recebido</small><b class="num">'+money(got)+'</b></div><div class="tile"><small>Falta receber</small><b class="num">'+money(exp-got)+'</b></div></div>';
+  h+='<div class="list">'+(today.length?today.map(apptHtml).join(""):'<p class="sub">Nenhum atendimento hoje.</p>')+'</div>';
+  h+='<div class="card"><h2>Amanhã</h2><div class="list">'+(tom.length?tom.map(apptHtml).join(""):'<p class="sub">Agenda livre.</p>')+'</div></div>';
+  h+='<form class="card" id="fAppt"><h2>Novo agendamento</h2><div class="field"><label for="aCli">Cliente</label><select id="aCli">'+CLIENTS.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'</select></div>'
+   +'<div class="field"><label for="aSvc">Serviço</label><select id="aSvc">'+SERVICES.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+' · '+money(s.price)+'</option>'}).join("")+'</select></div>'
+   +'<div class="two"><div class="field"><label for="aDay">Dia</label><select id="aDay"><option value="0">Hoje</option><option value="1">Amanhã</option></select></div><div class="field"><label for="aTime">Horário</label><input id="aTime" type="time" value="11:00" required></div></div>'
+   +'<button class="btn" type="submit">Adicionar à agenda</button></form>';
+  return h;
+}
+
+/* ---------- CLIENTES ---------- */
+function retMsg(c,r){
+  return "Oi, "+first(c.name)+"! Tudo bem? Já faz "+r.v.ago+" dias do seu último "+r.v.svc.name.toLowerCase()+". Que tal agendar a manutenção para manter tudo lindo? Tenho horários livres esta semana. Qual dia fica bom para você?";
+}
+function viewClientes(){
+  var rows=CLIENTS.map(function(c){return {c:c,r:retInfo(c.id)}}).sort(function(a,b){return a.r.due-b.r.due});
+  var late=rows.filter(function(x){return x.r.due<0}).length;
+  var h='<div><h2 style="font-size:20px">Clientes</h2><p class="sub">Ordenadas por quem precisa voltar primeiro. '+late+' com retorno atrasado.</p></div><div class="list">';
+  rows.forEach(function(x){
+    var d=x.r.due,p=d<0?'<span class="pill bad">Atrasada '+(-d)+' d</span>':d<=3?'<span class="pill warn">Retorno em '+d+' d</span>':'<span class="pill good">Em dia · volta em '+d+' d</span>';
+    h+='<div class="item" style="flex-direction:column"><div style="display:flex;justify-content:space-between;gap:10px;width:100%"><div class="grow"><b>'+esc(x.c.name)+'</b><span class="sub">'+esc(x.r.v.svc.name)+' · há '+x.r.v.ago+' dias</span></div><div>'+p+'</div></div>';
+    if(d<=3)h+='<div class="acts" style="margin-top:0"><button class="btn sm rose" data-a="ret" data-id="'+x.c.id+'">'+(openRet===x.c.id?"Fechar mensagem":"Mensagem de retorno")+'</button></div>';
+    if(openRet===x.c.id){var m=retMsg(x.c,x.r);h+='<div class="out" style="width:100%">'+esc(m)+'</div><div class="acts" style="margin-top:0"><button class="btn sm" data-a="copy" data-t="'+esc(m)+'">Copiar texto</button></div>'}
+    h+='</div>';
+  });
+  return h+'</div><p class="note">O prazo de retorno muda por serviço: cílios em torno de 18 a 20 dias, unhas em gel e alongamento em torno de 21 dias.</p>';
+}
+
+/* ---------- CAIXA ---------- */
+function totals(days){
+  var e=0,s=0;TX.forEach(function(t){if(t.ago<=days){if(t.amt>0)e+=t.amt;else s+=-t.amt}});return {e:e,s:s,l:e-s};
+}
+function viewCaixa(){
+  var t=totals(30);
+  var h='<div><h2 style="font-size:20px">Caixa</h2><p class="sub">Últimos 30 dias</p></div>';
+  h+='<div class="tiles"><div class="tile good"><small>Entradas</small><b class="num">'+money(t.e)+'</b></div><div class="tile bad"><small>Saídas</small><b class="num">'+money(t.s)+'</b></div><div class="tile"><small>Lucro</small><b class="num">'+money(t.l)+'</b></div></div>';
+  h+='<div class="seg" role="group" aria-label="Visão do caixa">'+[["resumo","Por serviço"],["lanc","Lançamentos"],["lucro","Lucro por serviço"]].map(function(m){return '<button data-a="cmode" data-m="'+m[0]+'" aria-pressed="'+(caixaMode===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>';
+  if(caixaMode==="resumo"){
+    var by={},max=0;TX.forEach(function(x){if(x.amt>0&&x.ago<=30){by[x.cat]=(by[x.cat]||0)+x.amt}});
+    var arr=Object.keys(by).map(function(k){return [k,by[k]]}).sort(function(a,b){return b[1]-a[1]});max=arr.length?arr[0][1]:1;
+    h+='<div class="card"><h2>Quanto cada serviço rendeu</h2>'+arr.map(function(r){return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(r[0])+'</span><b class="num">'+money(r[1])+'</b></div><div class="bar"><i style="width:'+Math.round(r[1]/max*100)+'%"></i></div></div>'}).join("")+'</div>';
+  }else if(caixaMode==="lucro"){
+    h+='<div class="card"><h2>Quanto sobra em cada serviço</h2><div style="overflow-x:auto"><table><thead><tr><th>Serviço</th><th class="r">Preço</th><th class="r">Material</th><th class="r">Sobra</th></tr></thead><tbody>'
+     +SERVICES.map(function(s){var m=Math.round((s.price-s.cost)/s.price*100);return '<tr><td>'+esc(s.name)+'</td><td class="r num">'+money(s.price)+'</td><td class="r num">'+money(s.cost)+'</td><td class="r num"><b>'+money(s.price-s.cost)+'</b><br><span class="sub">'+m+'%</span></td></tr>'}).join("")
+     +'</tbody></table></div><p class="note" style="margin-top:10px">Custo de material estimado por atendimento. Não inclui aluguel nem divulgação.</p></div>';
+  }else{
+    var list=TX.filter(function(x){return x.ago<=30}).sort(function(a,b){return a.ago-b.ago});
+    h+='<div class="card"><h2>Lançamentos</h2><div class="list">'+list.map(function(x){
+      var dt=x.ago===0?"Hoje":x.ago===1?"Ontem":"Há "+x.ago+" dias";
+      return '<div class="item" style="align-items:center"><div class="grow"><b>'+esc(x.desc)+'</b><span class="sub">'+dt+(x.client?" · "+esc(cli(x.client).name):"")+'</span></div><b class="num" style="color:'+(x.amt>0?"var(--good)":"var(--bad)")+'">'+(x.amt>0?"+":"−")+money(Math.abs(x.amt))+'</b></div>'}).join("")+'</div></div>';
+  }
+  h+='<form class="card" id="fTx"><h2>Novo lançamento</h2><div class="field"><label for="tDesc">Descrição</label><input id="tDesc" placeholder="Ex.: Esmalte novo" required></div><div class="two"><div class="field"><label for="tVal">Valor (R$)</label><input id="tVal" type="number" min="1" step="0.01" inputmode="decimal" required></div><div class="field"><label for="tTipo">Tipo</label><select id="tTipo"><option value="s">Saída</option><option value="e">Entrada</option></select></div></div><button class="btn" type="submit">Lançar no caixa</button></form>';
+  return h;
+}
+
+/* ---------- IA ---------- */
+function forecast(){
+  var n=WEEKLY.length,sx=0,sy=0,sxx=0,sxy=0;
+  WEEKLY.forEach(function(y,i){var x=i+1;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y});
+  var b=(n*sxy-sx*sy)/(n*sxx-sx*sx),a=(sy-b*sx)/n;
+  var ss=0;WEEKLY.forEach(function(y,i){var r=y-(a+b*(i+1));ss+=r*r});
+  var sd=Math.sqrt(ss/(n-2)),f=[];
+  for(var k=1;k<=4;k++){var v=a+b*(n+k);f.push({v:v,lo:v-1.28*sd,hi:v+1.28*sd})}
+  var tot=0;f.forEach(function(p){tot+=p.v});
+  var last4=WEEKLY.slice(-4).reduce(function(s,v){return s+v},0);
+  return {a:a,b:b,f:f,tot:tot,pct:(tot/last4-1)*100,last4:last4};
+}
+function chartSvg(F){
+  var W=360,H=190,l=38,r=26,t=14,bt=26,ymin=300,ymax=800;
+  var X=function(i){return l+(i-1)/13*(W-l-r)},Y=function(v){return t+(ymax-v)/(ymax-ymin)*(H-t-bt)};
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Receita semanal real e previsão das próximas 4 semanas">';
+  [300,400,500,600,700,800].forEach(function(v){s+='<line class="g" x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(l-6)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+v+'</text>'});
+  [1,5,10,14].forEach(function(i){s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">Sem '+i+'</text>'});
+  var poly=[[X(10),Y(F.a+F.b*10)]];F.f.forEach(function(p,k){poly.push([X(11+k),Y(p.hi)])});
+  for(var k=3;k>=0;k--)poly.push([X(11+k),Y(F.f[k].lo)]);
+  s+='<polygon points="'+poly.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'" fill="var(--rose)" opacity=".18"/>';
+  s+='<line x1="'+X(10)+'" x2="'+X(10)+'" y1="'+t+'" y2="'+(H-bt)+'" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="'+(X(10)-4)+'" y="'+(t+8)+'" text-anchor="end">hoje</text>';
+  s+='<polyline fill="none" stroke="var(--plum)" stroke-width="2.5" stroke-linejoin="round" points="'+WEEKLY.map(function(v,i){return X(i+1).toFixed(1)+","+Y(v).toFixed(1)}).join(" ")+'"/>';
+  WEEKLY.forEach(function(v,i){s+='<circle cx="'+X(i+1)+'" cy="'+Y(v)+'" r="3" fill="var(--plum)"/>'});
+  var fl=[[X(10),Y(WEEKLY[9])]].concat(F.f.map(function(p,k){return [X(11+k),Y(p.v)]}));
+  s+='<polyline fill="none" stroke="var(--rose)" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round" points="'+fl.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'"/>';
+  F.f.forEach(function(p,k){s+='<circle cx="'+X(11+k)+'" cy="'+Y(p.v)+'" r="3.5" fill="var(--surface)" stroke="var(--rose)" stroke-width="2"/>'});
+  s+='<text x="'+X(3)+'" y="'+(Y(WEEKLY[2])+18)+'" style="fill:var(--plum);font-weight:700;font-size:11px">Receita real</text><text x="'+X(11.2)+'" y="'+(Y(F.f[1].hi)-8)+'" style="fill:var(--rose);font-weight:700;font-size:11px">Previsão</text></svg>';
+  return s;
+}
+var TONES=[["acolhedor","Acolhedor"],["direto","Direto"],["divertido","Divertido"]];
+var TYPES=[["legenda","Legenda de post"],["resposta","Resposta no WhatsApp"],["retorno","Lembrete de retorno"],["avaliacao","Pedido de avaliação"]];
+function gen(){
+  var s=svc(aiState.svc),c=cli(aiState.client),tone=aiState.tone,v=aiState.n%2;
+  var tags=s.cat==="cilios"?"#cilios #lashdesigner #olharlindo":"#unhas #nails #unhasdecoradas";
+  var from="a partir de "+money(s.price);
+  var T={
+    legenda:{acolhedor:["Um momento só seu 💗 "+s.name+" feito com calma e carinho, do jeito que você merece. Valor "+from+". Chame no WhatsApp pelo link da bio.\n\n"+tags,"Se cuidar também é rotina 💗 "+s.name+" com horário marcado e atenção do começo ao fim. Valor "+from+". Reserve pelo link da bio.\n\n"+tags],
+      direto:[s.name+" · "+from+" · duração média de "+s.min+" min. Horários livres esta semana. Reserve pelo link da bio.\n\n"+tags,s.name+": agenda aberta. "+from+". Chame no WhatsApp.\n\n"+tags],
+      divertido:["Autoestima lá em cima ✨ "+s.name+" que levanta o astral! "+from+". Corre no link da bio e garante o seu horário.\n\n"+tags,"Hoje o dia pede "+s.name.toLowerCase()+" 😍 "+from+". Link da bio, bora agendar!\n\n"+tags]},
+    resposta:{acolhedor:["Olá! Tudo bem? 💗 O "+s.name.toLowerCase()+" custa "+money(s.price)+" e leva cerca de "+s.min+" minutos. Tenho horário amanhã às 10h ou às 14h. Qual fica melhor para você?","Oi! Que bom falar com você 💗 O "+s.name.toLowerCase()+" é "+money(s.price)+" (cerca de "+s.min+" min). Posso reservar amanhã às 10h ou às 14h?"],
+      direto:[s.name+": "+money(s.price)+", cerca de "+s.min+" min. Horários: amanhã 10h ou 14h. Qual prefere?",s.name+" custa "+money(s.price)+". Tenho amanhã 10h e 14h livres. Posso reservar?"],
+      divertido:["Oi, oi! 😄 "+s.name+" fica em "+money(s.price)+" e leva uns "+s.min+" min. Tenho vaga amanhã às 10h ou 14h. Vamos marcar?","Olá! ✨ O "+s.name.toLowerCase()+" é "+money(s.price)+". Amanhã tenho 10h e 14h. Qual você pega?"]},
+    retorno:{acolhedor:["Oi, "+first(c.name)+"! Tudo bem? 💗 Já faz um tempinho do seu último atendimento. Que tal agendar a manutenção para manter tudo lindo? Tenho horários livres esta semana.","Oi, "+first(c.name)+"! Passando para lembrar com carinho que está na hora de renovar. Quer que eu reserve um horário para você?"],
+      direto:["Oi, "+first(c.name)+". Está na hora da manutenção do seu "+s.name.toLowerCase()+". Tenho horários livres esta semana. Posso reservar?","Olá, "+first(c.name)+". Seu prazo de retorno está chegando. Quer agendar?"],
+      divertido:["Oi, "+first(c.name)+"! 😄 Seu "+s.name.toLowerCase()+" está pedindo uma renovada! Bora marcar um horário?","Saudade de você por aqui, "+first(c.name)+"! ✨ Que tal agendar o retorno esta semana?"]},
+    avaliacao:{acolhedor:["Oi, "+first(c.name)+"! Foi um prazer te atender 💗 Se gostou do resultado, poderia deixar uma avaliação rápida? Ajuda muito o meu trabalho. Obrigada!","Oi, "+first(c.name)+"! Obrigada pela confiança 💗 Se puder, deixe uma avaliação sobre o seu atendimento. Para mim significa muito."],
+      direto:["Oi, "+first(c.name)+". Obrigada pela visita. Pode deixar uma avaliação rápida do atendimento? Leva menos de um minuto.","Olá, "+first(c.name)+". Sua avaliação ajuda novos clientes a me encontrar. Pode deixar uma?"],
+      divertido:["Oi, "+first(c.name)+"! ✨ Gostou do resultado? Conta pra gente numa avaliação rápida, ajuda demais!","Obrigada pela visita, "+first(c.name)+"! 😍 Se curtiu, deixa uma avaliação e me ajuda a crescer."]}
+  };
+  return T[aiState.type][tone][v];
+}
+function opt(list,sel){return list.map(function(x){return '<option value="'+x[0]+'"'+(sel===x[0]?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")}
+function viewIA(){
+  var F=forecast();
+  var h='<div><h2 style="font-size:20px">Inteligência artificial</h2><p class="sub">Previsão do que vem pela frente e textos prontos para divulgar.</p></div>';
+  h+='<div class="card"><h2>Previsão de receita</h2><p class="sub" style="margin-bottom:8px">Calculada a partir das últimas 10 semanas (dados fictícios).</p>'+chartSvg(F)
+   +'<div class="tiles" style="margin-top:10px"><div class="tile"><small>Próx. 4 semanas</small><b class="num">'+money(Math.round(F.tot))+'</b></div><div class="tile good"><small>Tendência</small><b class="num">'+(F.pct>=0?"+":"")+F.pct.toFixed(0)+'%</b></div><div class="tile"><small>Semana 14</small><b class="num" style="font-size:15px">'+Math.round(F.f[3].lo)+' a '+Math.round(F.f[3].hi)+'</b></div></div>'
+   +'<p class="note" style="margin-top:10px">Faixa em rosa: onde a receita deve ficar na maior parte das vezes. É uma estimativa por tendência, não uma garantia. Quanto mais histórico real, melhor.</p></div>';
+  h+='<div class="card"><h2>Textos prontos</h2><div class="field"><label for="iType">O que escrever</label><select id="iType">'+opt(TYPES,aiState.type)+'</select></div>'
+   +'<div class="two"><div class="field"><label for="iSvc">Serviço</label><select id="iSvc">'+SERVICES.map(function(s){return '<option value="'+s.id+'"'+(aiState.svc===s.id?" selected":"")+'>'+esc(s.name)+'</option>'}).join("")+'</select></div>'
+   +'<div class="field"><label for="iTone">Tom</label><select id="iTone">'+opt(TONES,aiState.tone)+'</select></div></div>'
+   +((aiState.type==="retorno"||aiState.type==="avaliacao")?'<div class="field"><label for="iCli">Cliente</label><select id="iCli">'+CLIENTS.map(function(c){return '<option value="'+c.id+'"'+(aiState.client===c.id?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")+'</select></div>':"")
+   +'<div class="out" id="iOut">'+esc(gen())+'</div><div class="acts" style="margin-top:0"><button class="btn rose" data-a="copy2">Copiar texto</button><button class="btn alt" data-a="regen">Gerar outra versão</button></div>'
+   +'<p class="note" style="margin-top:12px">Nesta demonstração os textos vêm de modelos prontos. No app real, uma IA escreve a partir dos seus serviços e preços, e você sempre revisa antes de publicar.</p></div>';
+  return h;
+}
+
+/* ---------- DIVULGAR ---------- */
+var STL={novo:["Novo","warn"],respondido:["Respondido","rose"],agendado:["Agendado","good"]};
+function viewDivulgar(){
+  var h='<div><h2 style="font-size:20px">Divulgar e captar clientes</h2><p class="sub">Link de agendamento, novos contatos, avaliações e indicações.</p></div>';
+  h+='<div class="card"><h2>Novos contatos</h2><div class="list">'+LEADS.map(function(l){
+    var st=STL[l.st];
+    return '<div class="item" style="flex-direction:column"><div style="display:flex;justify-content:space-between;gap:10px;width:100%"><div class="grow"><b>'+esc(l.name)+'</b><span class="sub">'+esc(svc(l.svc).name)+' · via '+esc(l.from)+' · '+esc(l.when)+'</span></div><span class="pill '+st[1]+'">'+st[0]+'</span></div>'
+     +'<div class="acts" style="margin-top:0">'+(l.st==="novo"?'<button class="btn sm" data-a="lead-r" data-id="'+l.id+'">Marcar como respondido</button>':"")+(l.st!=="agendado"?'<button class="btn sm rose" data-a="lead-a" data-id="'+l.id+'">Agendar amanhã</button>':"")+'</div></div>'}).join("")+'</div></div>';
+  h+='<form class="card" id="fLead"><h2>Como o cliente vê o link de agendamento</h2><p class="sub" style="margin-bottom:10px">Teste: preencha como se fosse uma cliente nova. O contato aparece na lista acima.</p>'
+   +'<div class="field"><label for="lName">Nome</label><input id="lName" placeholder="Seu nome" required></div><div class="field"><label for="lZap">WhatsApp</label><input id="lZap" inputmode="tel" placeholder="(11) 90000-0000" required></div>'
+   +'<div class="field"><label for="lSvc">Serviço desejado</label><select id="lSvc">'+SERVICES.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")+'</select></div><button class="btn" type="submit">Pedir horário</button></form>';
+  h+='<div class="card"><h2>Avaliações e indicações</h2><p class="sub" style="margin-bottom:10px">Mensagens prontas para enviar depois do atendimento.</p><div class="acts" style="margin-top:0">'
+   +'<button class="btn alt" data-a="copy" data-t="Oi! Foi um prazer te atender 💗 Se gostou, deixe uma avaliação rápida pelo meu link. Ajuda muito o meu trabalho. Obrigada!">Copiar pedido de avaliação</button>'
+   +'<button class="btn alt" data-a="copy" data-t="Indique uma amiga! Ela ganha 10% de desconto no primeiro atendimento com o código AMIGA10, e você ganha 10% no seu próximo. Chame no WhatsApp para agendar.">Copiar convite de indicação</button></div>'
+   +'<p class="note" style="margin-top:12px">Envie mensagens só para quem já é cliente ou pediu contato.</p></div>';
+  return h;
+}
+
+/* ---------- render e eventos ---------- */
+function render(){
+  var v=document.getElementById("view");
+  v.innerHTML=({agenda:viewAgenda,clientes:viewClientes,caixa:viewCaixa,ia:viewIA,divulgar:viewDivulgar}[tab])();
+}
+function setFinish(id,done){
+  var a=APPTS.filter(function(x){return x.id===id})[0];if(!a)return;
+  TX=TX.filter(function(t){return t.appt!==id});
+  if(done){var s=svc(a.svc);a.st="done";TX.push({id:nid++,ago:0,desc:s.name,amt:s.price,cat:s.name,client:a.client,svc:s.id,appt:id});toast("Recebido: "+money(s.price))}
+  else a.st="confirmed";
+}
+document.getElementById("nav").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b)go(b.dataset.tab)});
+document.getElementById("view").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var a=b.dataset.a,id=+b.dataset.id;
+  if(a==="confirm"){APPTS.filter(function(x){return x.id===id})[0].st="confirmed";toast("Agendamento confirmado")}
+  else if(a==="finish")setFinish(id,true);
+  else if(a==="undo"){setFinish(id,false);toast("Recebimento desfeito")}
+  else if(a==="cancel"){TX=TX.filter(function(t){return t.appt!==id});APPTS=APPTS.filter(function(x){return x.id!==id});toast("Agendamento cancelado")}
+  else if(a==="ret"){openRet=openRet===id?null:id}
+  else if(a==="copy"){copy(b.dataset.t);return}
+  else if(a==="copy2"){copy(document.getElementById("iOut").textContent);return}
+  else if(a==="regen"){aiState.n++}
+  else if(a==="cmode"){caixaMode=b.dataset.m}
+  else if(a==="lead-r"){LEADS.filter(function(x){return x.id===id})[0].st="respondido"}
+  else if(a==="lead-a"){var l=LEADS.filter(function(x){return x.id===id})[0];l.st="agendado";
+    var cid=0;CLIENTS.forEach(function(c){if(c.name.indexOf(first(l.name))===0)cid=c.id});
+    if(!cid){cid=CLIENTS.length+1;CLIENTS.push({id:cid,name:l.name})}
+    APPTS.push({id:nid++,day:1,time:"14:00",client:cid,svc:l.svc,st:"pending"});toast("Agendado para amanhã às 14:00")}
+  render();
+});
+document.getElementById("view").addEventListener("change",function(e){
+  var i=e.target.id;
+  if(i==="iType"){aiState.type=e.target.value;aiState.n=0}else if(i==="iSvc"){aiState.svc=e.target.value;aiState.n=0}
+  else if(i==="iTone"){aiState.tone=e.target.value;aiState.n=0}else if(i==="iCli"){aiState.client=+e.target.value;aiState.n=0}else return;
+  render();
+});
+document.getElementById("view").addEventListener("submit",function(e){
+  e.preventDefault();var f=e.target.id;
+  if(f==="fAppt"){APPTS.push({id:nid++,day:+document.getElementById("aDay").value,time:document.getElementById("aTime").value||"11:00",client:+document.getElementById("aCli").value,svc:document.getElementById("aSvc").value,st:"pending"});toast("Agendamento adicionado")}
+  else if(f==="fTx"){var v=parseFloat(document.getElementById("tVal").value);if(!(v>0))return;var ent=document.getElementById("tTipo").value==="e";
+    TX.push({id:nid++,ago:0,desc:document.getElementById("tDesc").value.trim()||"Lançamento",amt:ent?v:-v,cat:ent?"Outras entradas":"Despesas"});toast("Lançamento adicionado")}
+  else if(f==="fLead"){LEADS.unshift({id:nid++,name:document.getElementById("lName").value.trim(),svc:document.getElementById("lSvc").value,from:"Link de agendamento",st:"novo",when:"agora"});toast("Contato recebido")}
+  render();
+});
+(function(){var h=(location.hash||"").slice(1);if(TABS.some(function(t){return t[0]===h}))tab=h})();
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h!==tab&&TABS.some(function(t){return t[0]===h}))go(h)});
+renderNav();render();
+</script>
+</body>
+</html>
